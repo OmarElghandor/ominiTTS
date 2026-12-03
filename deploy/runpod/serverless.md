@@ -10,7 +10,7 @@ This is separate from the [persistent GPU Pod guide](README.md) (FastAPI `/v1/tt
 | API | `/v1/tts/*` → raw WAV | `/run` + `/runsync` → JSON + base64 WAV |
 | Contract | Clone / design / auto JSON | OpenAI-compatible (`input`, `voice`, …) |
 | Billing | Always-on GPU | On-demand (active workers = 0) |
-| Weights | Volume → `/data/omnivoice-model` | Network Volume → `/runpod-volume/omnivoice-model` |
+| Weights | Volume → `/data/omnivoice-model` | **Baked into image** → `/models/voicetut` |
 | Startup | Soft load; `/readyz` 503 until ready | **Fail-fast** load + warmup; process exits if missing |
 
 **Langify:** Wire the TTS provider to this Serverless contract (`audio_base64`), not the Pod proxy URL.
@@ -31,7 +31,14 @@ Swap providers later via `SPEECH_PROVIDER` without changing the handler or FastA
 
 ---
 
-## 1. Network Volume + bootstrap
+## 1. Model weights (baked into the image)
+
+> **Current setup:** the serverless image downloads the weights at **build time** into
+> `/models/voicetut`. No Network Volume is needed — **detach it** from the endpoint
+> (and delete it if unused) so workers can run in any datacenter and cold starts
+> don't read 3.3 GB over the network. The volume steps below are legacy.
+
+### Legacy: Network Volume + bootstrap
 
 1. RunPod → **Storage** → Network Volume ≥ **20 GB** in a datacenter with your target GPUs.
 2. Attach the volume to the Serverless endpoint (mounts at **`/runpod-volume`**).
@@ -93,19 +100,19 @@ Default `docker build` (no `--target`) still produces the FastAPI/Pod image.
 | Setting | Value |
 |---------|--------|
 | Image | `<registry>/omnivoice-serverless:latest` |
-| GPU | **16 GB+ VRAM** (RTX 4090 / A5000 / T4 minimum) |
-| Active workers | **0** (on-demand) or **1** (avoid cold-start timeouts while testing) |
-| Max workers | 1–2 |
-| Idle timeout | **60–300 s** |
+| GPU | **Cheapest 16 GB card available** (A4000 / L4 / A5000). The model is ~3.3 GB in fp16 — a 4090 is not needed |
+| Active workers | **0** — any value ≥ 1 is billed 24/7 even with zero traffic |
+| Max workers | **1** (raise only when traffic needs it) |
+| Idle timeout | **5–10 s** — longer values keep a GPU billed after every request; in chat traffic the worker never sleeps |
 | **Execution timeout** | **120–300 s** (required — do not leave at 30 s) |
 | FlashBoot | **On** (optional). Idle polls may log `Failed to get job … id or input`; that is SDK noise, not a missing request id. Disable FlashBoot if the spam is noisy. |
-| Network Volume | Attached |
+| Network Volume | **None** (weights are in the image) |
 
 ### Environment
 
 | Variable | Value |
 |----------|--------|
-| `MODEL_STORE_DIR` | `/runpod-volume/omnivoice-model` |
+| `MODEL_STORE_DIR` | `/models/voicetut` (baked into image) |
 | `DEVICE` | `cuda:0` |
 | `HF_HUB_OFFLINE` / `TRANSFORMERS_OFFLINE` | `1` |
 | `MAX_CONCURRENT_REQUESTS` | `1` |
@@ -118,8 +125,10 @@ Default `docker build` (no `--target`) still produces the FastAPI/Pod image.
 | `DEFAULT_SPEAKER` | `Mohamed` |
 | `WARMUP_TEXT` | `ازيك عامل ايه؟` |
 | `SKIP_RECURSIVE_CHOWN` | `1` (baked into image) |
+| `SKIP_STORE_PERMS` | `1` (baked into image — no chmod of weights at startup) |
+| `BOOTSTRAP_IF_EMPTY` | `0` |
 
-Startup sequence: CUDA init → load from volume → tokenizer → warmup → write `/tmp/omnivoice-ready` → accept jobs. Missing model → **process exits**.
+Startup sequence: CUDA init → load from image → tokenizer → warmup → write `/tmp/omnivoice-ready` → accept jobs. Missing model → **process exits**.
 
 ---
 
@@ -238,7 +247,7 @@ The Requests UI posts `/run` (async). The right-hand output pane stays empty unt
 
 ## 9. Cold starts
 
-With active workers = 0, the first request pays for container start + volume load + warmup. Mitigations: FlashBoot, Network Volume (no HF download), longer idle timeout, singleton model. Near-zero latency requires Active workers ≥ 1.
+With active workers = 0, the first request pays for container start + volume load + warmup. Mitigations: FlashBoot, weights baked into the image, singleton model. Do **not** raise idle timeout to hide cold starts — it is the main cost driver. Near-zero latency requires Active workers ≥ 1.
 
 ---
 
