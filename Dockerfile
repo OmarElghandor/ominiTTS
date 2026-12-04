@@ -25,15 +25,19 @@ RUN pip install \
 
 COPY requirements.txt /tmp/requirements.txt
 RUN pip install -r /tmp/requirements.txt && \
-    pip install omnivoice==0.2.1 voicetut-tts==0.1.1
+    pip install omnivoice==0.2.1 voicetut-tts==0.1.1 transformers==5.25.1
 
 FROM nvidia/cuda:12.8.0-cudnn-runtime-ubuntu22.04 AS runtime
 
+# USE_HUB_KERNELS=0: transformers 5.x fetches optimized layers (e.g.
+# kernels-community/rotary) from the HF Hub by default. Offline workers can't,
+# so model load crashed. Use the built-in PyTorch layers instead.
 ENV DEBIAN_FRONTEND=noninteractive \
     VIRTUAL_ENV=/opt/venv \
     PATH="/opt/venv/bin:$PATH" \
     HF_HUB_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1 \
+    USE_HUB_KERNELS=0 \
     PORT=8080 \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
