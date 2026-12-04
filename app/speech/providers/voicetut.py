@@ -67,6 +67,8 @@ class VoiceTutProvider:
                 dtype=dtype_str,
                 language=self._default_language,
                 load_asr=False,
+                # Offline workers can't fetch HF Hub kernels (transformers 5.x default).
+                use_kernels=False,
             )
 
         self._tokenizer_ok = True

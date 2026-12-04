@@ -54,6 +54,8 @@ class OmniVoiceProvider:
                 device_map=resolved_device,
                 dtype=resolved_dtype,
                 load_asr=False,
+                # Offline workers can't fetch HF Hub kernels (transformers 5.x default).
+                use_kernels=False,
             )
 
         # Tokenizer files are verified by model_store; mark loaded after successful from_pretrained.
