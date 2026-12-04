@@ -122,7 +122,7 @@ Default `docker build` (no `--target`) still produces the FastAPI/Pod image.
 | `LOG_LEVEL` | `INFO` |
 | `OUTPUT_FORMAT` | `wav` |
 | `SPEECH_PROVIDER` | `voicetut` |
-| `DEFAULT_SPEAKER` | `Mohamed` |
+| `DEFAULT_SPEAKER` | `Mohammed` |
 | `WARMUP_TEXT` | `ازيك عامل ايه؟` |
 | `SKIP_RECURSIVE_CHOWN` | `1` (baked into image) |
 | `SKIP_STORE_PERMS` | `1` (baked into image — no chmod of weights at startup) |
@@ -139,7 +139,7 @@ The RunPod **Requests** tab already wraps whatever you paste as the job `input`.
 ```json
 {
   "text": "ازيك عامل ايه؟",
-  "speaker": "Mohamed",
+  "speaker": "Mohammed",
   "language": "arz",
   "num_step": 16
 }
@@ -155,7 +155,7 @@ The HTTP body still needs the outer RunPod `"input"` wrapper:
 {
   "input": {
     "input": "ازيك عامل ايه؟",
-    "speaker": "Mohamed",
+    "speaker": "Mohammed",
     "language": "arz",
     "num_step": 16
   }
@@ -165,7 +165,7 @@ The HTTP body still needs the outer RunPod `"input"` wrapper:
 | Field | Role |
 |-------|------|
 | `input` | Text to speak (required). Legacy alias: `text` |
-| `speaker` | Built-in VoiceTut voice (`Mohamed`, `Asmaa`, …). Default: `DEFAULT_SPEAKER` |
+| `speaker` | Built-in VoiceTut voice (`Mohammed`, `Asmaa`, …). Default: `DEFAULT_SPEAKER` |
 | `voice` | Alias for `speaker` when it matches a built-in name; else design `instruct` |
 | `instruct` | Explicit design mode |
 | `ref_audio` + `ref_text` | Clone mode (base64 audio) |
@@ -199,7 +199,7 @@ Includes queue-full and timeout cases.
 curl -X POST "https://api.runpod.ai/v2/<ENDPOINT_ID>/runsync" \
   -H "Authorization: Bearer $RUNPOD_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"input":{"input":"ازيك عامل ايه؟","speaker":"Mohamed","language":"arz","num_step":16}}'
+  -d '{"input":{"input":"ازيك عامل ايه؟","speaker":"Mohammed","language":"arz","num_step":16}}'
 
 # Decode:
 jq -r '.output.audio_base64' response.json | base64 -d > out.wav

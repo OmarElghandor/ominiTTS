@@ -37,7 +37,7 @@ class VoiceTutProvider:
         self._tts: Any = None
         self._device: str = "cpu"
         self._tokenizer_ok: bool = False
-        self._default_speaker: str = "Mohamed"
+        self._default_speaker: str = "Mohammed"
         self._default_language: str = "arz"
 
     def load(self, settings: Settings) -> None:
@@ -73,6 +73,17 @@ class VoiceTutProvider:
 
         self._tokenizer_ok = True
         speakers = self.list_speakers()
+        if not self.has_speaker(self._default_speaker):
+            names = [spk["speaker_name"] for spk in speakers]
+            fallback = names[0] if names else None
+            logger.warning(
+                "DEFAULT_SPEAKER %r not found in model (available: %s) — using %r",
+                self._default_speaker,
+                names,
+                fallback,
+            )
+            if fallback:
+                self._default_speaker = fallback
         logger.info(
             "VoiceTut-TTS loaded (sample_rate=%s, speakers=%d)",
             self._tts.sampling_rate,

@@ -156,7 +156,7 @@ Egyptian Arabic input is normalized by default (numbers, dates, times, currencie
 
 ### `GET /v1/speakers` — Built-in voices
 
-Returns the 17 studio speakers shipped with VoiceTut-TTS (e.g. `Mohamed`, `Asmaa`, `Sayed`) plus `default_speaker`.
+Returns the 17 studio speakers shipped with VoiceTut-TTS (e.g. `Mohammed`, `Asmaa`, `Sayed`) plus `default_speaker`.
 
 ### `POST /v1/tts/clone` — Voice cloning
 
@@ -206,12 +206,12 @@ Or:
 
 ### `POST /v1/tts/auto` — Built-in speaker (default)
 
-Uses `speaker` when provided; otherwise falls back to `DEFAULT_SPEAKER` (default `Mohamed`).
+Uses `speaker` when provided; otherwise falls back to `DEFAULT_SPEAKER` (default `Mohammed`).
 
 ```json
 {
   "text": "ازيك عامل ايه النهاردة؟",
-  "speaker": "Mohamed",
+  "speaker": "Mohammed",
   "language": "arz",
   "num_step": 32,
   "speed": 1.0
@@ -233,7 +233,7 @@ Uses `speaker` when provided; otherwise falls back to `DEFAULT_SPEAKER` (default
 ```bash
 curl -X POST http://localhost:8080/v1/tts/auto \
   -H "Content-Type: application/json" \
-  -d '{"text": "ازيك عامل ايه؟", "speaker": "Mohamed", "language": "arz"}' \
+  -d '{"text": "ازيك عامل ايه؟", "speaker": "Mohammed", "language": "arz"}' \
   --output out.wav
 ```
 
@@ -256,7 +256,7 @@ curl -X POST http://localhost:8080/v1/tts/auto \
 | `LOG_LEVEL` | `INFO` | Log level |
 | `OUTPUT_FORMAT` | `wav` | Engine output container |
 | `SPEECH_PROVIDER` | `voicetut` | Provider registry key (`voicetut` or `omnivoice`) |
-| `DEFAULT_SPEAKER` | `Mohamed` | Built-in speaker for auto/warmup fallback |
+| `DEFAULT_SPEAKER` | `Mohammed` | Built-in speaker for auto/warmup fallback |
 | `WARMUP_TEXT` | `ازيك عامل ايه؟` | Startup warmup utterance |
 | `PORT` | `8080` | FastAPI HTTP port |
 

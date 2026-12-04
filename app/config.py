@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
     OUTPUT_FORMAT: str = "wav"
     SPEECH_PROVIDER: str = "voicetut"
-    DEFAULT_SPEAKER: str = "Mohamed"
+    DEFAULT_SPEAKER: str = "Mohammed"
     # Default diffusion steps when clients omit num_step (16 = faster; 32 = higher quality).
     DEFAULT_NUM_STEP: int = 16
     WARMUP_TEXT: str = "ازيك عامل ايه؟"

@@ -41,7 +41,7 @@ class DesignRequest(BaseModel):
     )
     speaker: str | None = Field(
         default=None,
-        description="Built-in VoiceTut speaker name (e.g. 'Mohamed', 'Asmaa'). "
+        description="Built-in VoiceTut speaker name (e.g. 'Mohammed', 'Asmaa'). "
         "Mutually exclusive with instruct.",
     )
     num_step: int = Field(default=32, ge=1, le=128)
@@ -81,7 +81,7 @@ class AutoRequest(BaseModel):
     text: str = Field(..., min_length=1)
     speaker: str | None = Field(
         default=None,
-        description="Built-in VoiceTut speaker name (e.g. 'Mohamed'). "
+        description="Built-in VoiceTut speaker name (e.g. 'Mohammed'). "
         "Defaults to DEFAULT_SPEAKER when omitted.",
     )
     num_step: int = Field(default=32, ge=1, le=128)

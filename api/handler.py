@@ -118,15 +118,15 @@ def normalize_job_input(raw: Any) -> dict[str, Any]:
     """Accept RunPod / console payload variants and return a flat params dict.
 
     Supported shapes (after RunPod unwraps the outer job envelope):
-      {"text": "hello", "speaker": "Mohamed"}     # Requests tab
+      {"text": "hello", "speaker": "Mohammed"}     # Requests tab
       {"input": "hello"}                          # text only
-      {"input": "hello", "speaker": "Mohamed"}    # OpenAI-style
+      {"input": "hello", "speaker": "Mohammed"}    # OpenAI-style
       {"input": {"input": "hello", ...}}          # double-wrapped curl body
       {"input": "", "text": "hello", ...}         # empty input + text alias
     """
     if raw is None:
         raise ValueError(
-            'text or input is required. Example: {"text": "ازيك؟", "speaker": "Mohamed", "language": "arz"}'
+            'text or input is required. Example: {"text": "ازيك؟", "speaker": "Mohammed", "language": "arz"}'
         )
     if isinstance(raw, str):
         text = raw.strip()
@@ -147,7 +147,7 @@ def normalize_job_input(raw: Any) -> dict[str, Any]:
     if spoken is None:
         raise ValueError(
             'text or input is required (non-empty string). Example: '
-            '{"text": "صباح الخير", "speaker": "Mohamed", "language": "arz"}'
+            '{"text": "صباح الخير", "speaker": "Mohammed", "language": "arz"}'
         )
     payload["input"] = spoken
     return payload
@@ -158,7 +158,7 @@ def _extract_text(job_input: dict[str, Any]) -> str:
     if spoken is None:
         raise ValueError(
             'text or input is required (non-empty string). Example: '
-            '{"text": "صباح الخير", "speaker": "Mohamed", "language": "arz"}'
+            '{"text": "صباح الخير", "speaker": "Mohammed", "language": "arz"}'
         )
     return spoken
 
